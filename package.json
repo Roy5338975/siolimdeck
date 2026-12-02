@@ -1,0 +1,18 @@
+{
+  "name": "siolim-deck-restaurant-site",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.120.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "vite": "latest",
+    "vue": "3.5.46"
+  }
+}
