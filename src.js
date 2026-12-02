@@ -164,11 +164,66 @@ function ReservationSection(){
     )
   ));
 }
-function App(){const [menu,setMenu]=React.useState(false);React.useEffect(()=>{const hero=document.querySelector('.hero');if(!hero)return;const video=document.createElement('video');video.className='hero-video';video.src='/videos/chonak-fish-thali.mp4';video.autoplay=true;video.muted=true;video.loop=true;video.playsInline=true;video.setAttribute('aria-hidden','true');hero.prepend(video);const motion=window.matchMedia('(prefers-reduced-motion: reduce)');const syncPlayback=()=>{if(motion.matches)video.pause();else video.play().catch(()=>{})};syncPlayback();motion.addEventListener('change',syncPlayback);return()=>{motion.removeEventListener('change',syncPlayback);video.pause();video.remove()}},[]);return e(React.Fragment,null,
+function App(){
+  const [menu,setMenu]=React.useState(false);
+  const [isMobileHero,setIsMobileHero]=React.useState(()=>typeof window!=='undefined'&&window.matchMedia('(max-width: 720px)').matches);
+  const heroVideoRef=React.useRef(null);
+  React.useEffect(()=>{
+    const mq=window.matchMedia('(max-width: 720px)');
+    const syncViewport=()=>setIsMobileHero(mq.matches);
+    syncViewport();
+    mq.addEventListener('change',syncViewport);
+    return()=>mq.removeEventListener('change',syncViewport);
+  },[]);
+  React.useEffect(()=>{
+    const video=heroVideoRef.current;
+    if(!video)return;
+    video.defaultMuted=true;
+    video.muted=true;
+    video.setAttribute('muted','');
+    video.setAttribute('playsinline','');
+    video.setAttribute('webkit-playsinline','');
+    const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
+    const tryPlay=()=>{
+      if(motion.matches){
+        video.pause();
+        return;
+      }
+      if(video.paused){
+        const p=video.play();
+        if(p&&typeof p.catch==='function')p.catch(()=>{});
+      }
+    };
+    const onFirstInteraction=()=>{
+      tryPlay();
+      if(!video.paused){
+        window.removeEventListener('touchstart',onFirstInteraction);
+        window.removeEventListener('pointerdown',onFirstInteraction);
+      }
+    };
+    const onVisibility=()=>{if(!document.hidden)tryPlay();};
+    tryPlay();
+    video.addEventListener('loadedmetadata',tryPlay);
+    video.addEventListener('canplay',tryPlay);
+    motion.addEventListener('change',tryPlay);
+    document.addEventListener('visibilitychange',onVisibility);
+    window.addEventListener('touchstart',onFirstInteraction,{passive:true});
+    window.addEventListener('pointerdown',onFirstInteraction,{passive:true});
+    return()=>{
+      video.removeEventListener('loadedmetadata',tryPlay);
+      video.removeEventListener('canplay',tryPlay);
+      motion.removeEventListener('change',tryPlay);
+      document.removeEventListener('visibilitychange',onVisibility);
+      window.removeEventListener('touchstart',onFirstInteraction);
+      window.removeEventListener('pointerdown',onFirstInteraction);
+      video.pause();
+    };
+  },[isMobileHero]);
+  return e(React.Fragment,null,
  e('header',{className:'topbar'},e('div',{className:'wrap nav'},e('a',{className:'brand',href:'#home'},e('b',null,'✧'),'SIOLIM DECK'),e('nav',{className:`links ${menu?'open':''}`},[['Home','#home'],['Our story','#story'],['Experience','#experience'],['Menu','#menu'],['Gallery','#gallery'],['Reserve','#reserve'],['Visit','#visit']].map(x=>e('a',{key:x[1],href:x[1],onClick:()=>setMenu(false)},x[0]))),e('div',{className:'nav-actions'},e('a',{className:'nav-phone',href:`tel:${phone}`},'☎  +91 91195 25552'),e('a',{className:'btn primary',href:'#reserve'},'Book a table'),e('button',{className:'mobile-toggle','aria-label':'Toggle navigation',onClick:()=>setMenu(!menu)},menu?'×':'☰')))),
  e('main',null,
  e(ReservationSection),
- e('section',{className:'hero',id:'home'},e('div',{className:'wrap'},e('div',{className:'hero-copy'},e('div',{className:'eyebrow'},'Family restaurant & bar  ·  Siolim, Goa'),e('h1',{className:'heading hero-title'},e('span',null,'Siolim'),e('span',{className:'gold'},'Deck')),e('p',{className:'sub'},'A table for every craving. Discover the soulful flavours of Goan seafood, generous thalis and easy family dining in the heart of Siolim.'),e('div',{className:'hero-buttons'},e('a',{className:'btn primary',href:'#menu'},'Explore the menu  ↗'),e('a',{className:'btn',href:maps,target:'_blank',rel:'noreferrer'},'Get directions')) ,e('div',{className:'hero-meta'},e('span',null,e('i',null,'✦'),' Goan seafood'),e('span',null,e('i',null,'✦'),' Family dining'),e('span',null,e('i',null,'✦'),' Full bar')))),e('div',{className:'scrollmark'},'SCROLL TO DISCOVER')),
+ e('section',{className:'hero',id:'home'},e('video',{ref:heroVideoRef,className:'hero-video',src:isMobileHero?'/videos/chonak-fish-thali-mobile.mp4':'/videos/chonak-fish-thali.mp4',poster:'/videos/chonak-fish-thali-poster.webp',autoPlay:true,muted:true,loop:true,playsInline:true,preload:'auto',disablePictureInPicture:true,'aria-hidden':'true'}),e('div',{className:'wrap'},e('div',{className:'hero-copy'},e('div',{className:'eyebrow'},'Family restaurant & bar  ·  Siolim, Goa'),e('h1',{className:'heading hero-title'},e('span',null,'Siolim'),e('span',{className:'gold'},'Deck')),e('p',{className:'sub'},'A table for every craving. Discover the soulful flavours of Goan seafood, generous thalis and easy family dining in the heart of Siolim.'),e('div',{className:'hero-buttons'},e('a',{className:'btn primary',href:'#menu'},'Explore the menu  ↗'),e('a',{className:'btn',href:maps,target:'_blank',rel:'noreferrer'},'Get directions')) ,e('div',{className:'hero-meta'},e('span',null,e('i',null,'✦'),' Goan seafood'),e('span',null,e('i',null,'✦'),' Family dining'),e('span',null,e('i',null,'✦'),' Full bar')))),e('div',{className:'scrollmark'},'SCROLL TO DISCOVER')),
  e('section',{className:'qualities'},e('div',{className:'wrap quality-grid'},[['✧','Local Goan flavours','Seafood and recipes inspired by the coast.'],['◈','Made for sharing','Comfortable dining for families and groups.'],['✦','A full bar','Settle in for a drink with your meal.'],['⌖','In Siolim','Find us on Old Ferry Road.']].map(q=>e('div',{className:'quality',key:q[1]},e('div',{className:'icon'},q[0]),e('h3',null,q[1]),e('p',null,q[2]))))),
  e('section',{className:'section',id:'story'},e('div',{className:'wrap about-grid'},e('div',null,e('div',{className:'eyebrow'},'A taste of the coast'),e('h2',{className:'heading'},'Good food brings us ',e('span',{className:'gold'},'together.')),e('p',{className:'sub'},'At Siolim Deck, the table is the heart of the day. Come by for a Goan fish thali, gather over a tandoori favourite, or make an evening of it with friends and family.'),e('p',{className:'sub'},'Rooted in Siolim and shaped by the flavours people come back for, our menu brings seafood, Indian classics and Chinese favourites together under one roof.'),e('div',{className:'about-stats'},e('div',null,e('strong',null,'4.1'),e('span',null,'Google snapshot*')),e('div',null,e('strong',null,'Goan'),e('span',null,'Coastal favourites')),e('div',null,e('strong',null,'Family'),e('span',null,'At our heart'))),e('a',{className:'btn',href:'#visit'},'Come visit us  ↗')),e('div',{className:'photo-stack'},e('img',{className:'main',src:pics.aboutFish,alt:'Siolim Deck fish fry platter',loading:'lazy'}),e('img',{className:'small',src:pics.aboutDrink,alt:'A fresh drink at Siolim Deck',loading:'lazy'}),e('div',{className:'stamp'},'A little taste\nof Goa')))),
  e('section',{className:'section menu-section',id:'menu'},e('div',{className:'wrap'},e('div',{className:'section-head'},e('div',null,e('div',{className:'eyebrow'},'Customer-recommended highlights'),e('h2',{className:'heading'},'Best dishes & ',e('span',{className:'gold'},'signature food'))),e('p',{className:'sub'},'Research-backed favourites from customer recommendations, photos and menu listings. These are signature candidates, not an officially confirmed signature menu.')),e('div',{className:'dish-grid'},[[pics.chonak,'Chonak Fish Thali','Signature candidate','Frequently associated with customer photos; Tripadvisor has a dedicated Chonak thali photo. Price and availability are not verified.'],[pics.rechadoCrab,'Crabs Rechado','Seafood highlight','Appears in Tripadvisor’s customer photo collection. Please confirm current availability.'],[pics.chickenTandoori,'Chicken Tandoori','Tandoor favourite','Recommended in reviews; a customer photo was titled “Best Chicken Tandoori Ever.”'],[pics.prawnsRawa,'Prawns Rawa Fry','Seafood highlight','A Goan seafood preparation worth asking about. Current availability and price are not verified.'],[pics.squidRecheado,'Recheado Squid','Seafood highlight','Mentioned as a notable seafood recommendation; please confirm directly.'],[pics.garlicPrawns,'Butter Garlic Prawns','Seafood highlight','A menu and recommendation candidate. Please confirm current availability and price.']].map(d=>e('article',{className:'dish',key:d[1]},e('div',{className:'dish-image'},e('img',{src:d[0],alt:d[1],loading:'lazy'})),e('div',{className:'dish-info'},e('div',{className:'tag'},d[2]),e('h3',null,d[1]),e('p',null,d[3]))))),e('p',{className:'notice'},'Photos supplied for these signature highlights. Please confirm current dish availability and pricing with the restaurant.'),e('div',{className:'menu-panel'},e('div',{className:'eyebrow'},'Full menu'),e('h3',null,'Browse the menu'),e('p',null,'Prices transcribed from photographed menu cards uploaded in 2024; current prices may differ. Call to confirm.'),e(MenuWidget)),e('div',{style:{textAlign:'center',marginTop:28}},e('a',{className:'btn primary',href:`tel:${phone}`},'Call to check today’s menu')))),
